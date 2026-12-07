@@ -2,6 +2,8 @@
 
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { FaSpinner, FaRedo, FaExpand, FaCompress, FaTv, FaCopy } from 'react-icons/fa';
+import { Settings as Gear } from 'lucide-react';
+import PlayerSettingsOverlay from './PlayerSettingsOverlay';
 import { BUILTIN_SERVERS, buildServerUrl } from '@/lib/videoServers';
 import { loadPlayerServers } from '@/lib/adminConfig';
 import { getPrefs } from '@/lib/userPrefs';
@@ -11,6 +13,8 @@ import { toast } from '@/lib/toast';
 const SERVER_TIMEOUT_MS = 6000;
 const LAST_SERVER_KEY = 'ayuflix_last_server';
 const THEATER_KEY = 'ayuflix_theater_mode';
+const AD_SHIELD_KEY = 'ayuflix_ad_shield';
+const STRICT_MODE_KEY = 'ayuflix_strict_mode';
 
 // Fallback used before the shared config loads (or if the API is unreachable)
 const FALLBACK_SERVERS = BUILTIN_SERVERS.map((s) => ({
@@ -39,6 +43,10 @@ export default function VideoPlayer({ mediaId, type = 'movie', season = 1, episo
   const [theater, setTheater] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
   const [retryCount, setRetryCount] = useState(0);
+  const [showSettings, setShowSettings] = useState(false);
+  const [adShield, setAdShield] = useState(true);
+  const [strictMode, setStrictMode] = useState(true);
+  const [settingsReady, setSettingsReady] = useState(false);
 
   const serversRef = useRef(servers);
   serversRef.current = servers;
@@ -54,6 +62,40 @@ export default function VideoPlayer({ mediaId, type = 'movie', season = 1, episo
       // ignore
     }
   }, []);
+
+  // Restore saved player settings from localStorage
+  useEffect(() => {
+    try {
+      const savedShield = localStorage.getItem(AD_SHIELD_KEY);
+      const savedStrict = localStorage.getItem(STRICT_MODE_KEY);
+      if (savedShield !== null) setAdShield(savedShield === '1');
+      if (savedStrict !== null) setStrictMode(savedStrict === '1');
+    } catch {
+      // ignore
+    }
+    setSettingsReady(true);
+  }, []);
+
+  // Persist player settings so they carry across pages
+  useEffect(() => {
+    if (!settingsReady) return;
+    try {
+      localStorage.setItem(AD_SHIELD_KEY, adShield ? '1' : '0');
+      localStorage.setItem(STRICT_MODE_KEY, strictMode ? '1' : '0');
+    } catch {
+      // ignore
+    }
+  }, [adShield, strictMode, settingsReady]);
+
+  // Esc closes the settings panel
+  useEffect(() => {
+    if (!showSettings) return;
+    const onKey = (e) => {
+      if (e.key === 'Escape') setShowSettings(false);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [showSettings]);
 
   // Load servers from the shared admin config and poll for changes,
   // so admin edits go live for every visitor without a reload.
@@ -264,7 +306,16 @@ export default function VideoPlayer({ mediaId, type = 'movie', season = 1, episo
               <span className="w-2 h-2 bg-red-600 rounded-full" />
               Now Playing
             </h2>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setShowSettings((v) => !v)}
+                className="flex items-center gap-1.5 text-gray-400 hover:text-white bg-gray-900/80 border border-gray-700 px-2.5 py-1.5 rounded-lg text-xs transition-all"
+                title="Player settings"
+                aria-expanded={showSettings}
+              >
+                <Gear size={12} /> Settings
+              </button>
               <button
                 type="button"
                 onClick={() => setTheater((v) => !v)}
@@ -289,14 +340,29 @@ export default function VideoPlayer({ mediaId, type = 'movie', season = 1, episo
             <div className="relative pt-[56.25%]">
               {videoUrl ? (
                 <iframe
-                  key={`${mediaId}-${type}-${season}-${episode}-${activeServer?.id}-${nonce}`}
+                  key={`${mediaId}-${type}-${season}-${episode}-${activeServer?.id}-${nonce}-${strictMode ? 'strict' : 'loose'}`}
                   src={videoUrl}
+                  sandbox={
+                    strictMode
+                      ? 'allow-scripts allow-same-origin allow-forms'
+                      : 'allow-scripts allow-same-origin allow-forms allow-popups'
+                  }
                   className="absolute inset-0 w-full h-full"
                   allowFullScreen
                   allow="autoplay; encrypted-media; fullscreen"
                   onLoad={handleIframeLoad}
                 />
               ) : null}
+
+              {/* Player settings panel, floating over the video */}
+              <PlayerSettingsOverlay
+                isOpen={showSettings}
+                onClose={() => setShowSettings(false)}
+                adShield={adShield}
+                setAdShield={setAdShield}
+                strictMode={strictMode}
+                setStrictMode={setStrictMode}
+              />
 
               {status === 'loading' && (
                 <div className="absolute inset-0 z-10 flex items-center justify-center bg-black">

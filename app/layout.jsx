@@ -8,6 +8,7 @@ import ShortcutsHelp from '@/components/ShortcutsHelp';
 import RouteFade from '@/components/RouteFade';
 import ScrollProgress from '@/components/ScrollProgress';
 import CommandPalette from '@/components/CommandPalette';
+import BottomNav from '@/components/BottomNav';
 import ToastHost from '@/lib/toast';
 
 export const metadata = {
@@ -29,10 +30,11 @@ export default function RootLayout({ children }) {
           <AnnouncementBanner />
           <Navbar />
           <ScrollProgress />
-          <main className="pt-16 flex-1">
+          <main className="pt-16 pb-24 md:pb-0 flex-1">
             <RouteFade>{children}</RouteFade>
           </main>
           <Footer />
+          <BottomNav />
           <ScrollToTop />
           <ShortcutsHelp />
           <CommandPalette />

@@ -13,7 +13,7 @@ export default function Footer() {
             <li><a href="/" className="hover:text-red-500 transition-colors">Home</a></li>
             <li><a href="/browse/tv" className="hover:text-red-500 transition-colors">TV Shows</a></li>
             <li><a href="/browse/movie" className="hover:text-red-500 transition-colors">Movies</a></li>
-            <li><a href="/genre/movie" className="hover:text-red-500 transition-colors">Genres</a></li>
+            <li><a href="/anime" className="hover:text-red-500 transition-colors">Anime</a></li>
             <li><a href="/calendar" className="hover:text-red-500 transition-colors">TV Calendar</a></li>
             <li><a href="/movie-night" className="hover:text-red-500 transition-colors">Movie Night</a></li>
           </ul>
@@ -27,7 +27,6 @@ export default function Footer() {
             <li><a href="/my-stats" className="hover:text-red-500 transition-colors">My Stats</a></li>
             <li><a href="/achievements" className="hover:text-red-500 transition-colors">Achievements</a></li>
             <li><a href="/settings" className="hover:text-red-500 transition-colors">Settings</a></li>
-            <li><a href="/admin" className="hover:text-red-500 transition-colors">Admin</a></li>
           </ul>
         </div>
         <div>
@@ -36,10 +35,6 @@ export default function Footer() {
             <li><a href="/about" className="hover:text-red-500 transition-colors">About AYUFLIX</a></li>
             <li><a href="/legal" className="hover:text-red-500 transition-colors">Terms &amp; Privacy</a></li>
           </ul>
-          <p className="text-gray-600 text-xs mt-3">
-            AYUFLIX does not host any videos. Metadata by{' '}
-            <a href="https://www.themoviedb.org" target="_blank" rel="noreferrer" className="hover:text-red-500 transition-colors">TMDB</a>.
-          </p>
         </div>
       </div>
       <p className="text-center text-gray-600 text-xs mt-4">© {year} AYUFLIX. All rights reserved.</p>

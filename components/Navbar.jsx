@@ -6,7 +6,6 @@ import { useRouter } from 'next/navigation';
 import { FaSearch, FaUser, FaHome, FaHistory, FaListUl, FaChartBar, FaTrophy, FaCog } from 'react-icons/fa';
 import { useRandomMovie } from '@/lib/randomMovie';
 import { usePrefs } from '@/lib/userPrefs';
-import MobileMenu from './MobileMenu';
 import SearchSuggestions from './SearchSuggestions';
 import NotificationsMenu from './NotificationsMenu';
 
@@ -86,7 +85,7 @@ export default function Navbar() {
         </div>
 
         {/* Right Side */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 md:gap-3">
           {/* Mobile Surprise Me */}
           <button
             onClick={fetchRandomMovie}
@@ -179,8 +178,6 @@ export default function Navbar() {
             )}
           </div>
 
-          {/* Mobile hamburger */}
-          <MobileMenu />
         </div>
       </div>
     </nav>

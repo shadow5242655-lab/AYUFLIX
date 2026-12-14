@@ -87,7 +87,7 @@ export default function MovieDetailPage() {
   const handlePlay = () => {
     if (playing) {
       setPlaying(false);
-      toast('Player paused — scroll down to resume', 'info');
+      toast('Player paused — scroll up to resume', 'info');
       return;
     }
     // Save to continue watching
@@ -177,6 +177,11 @@ export default function MovieDetailPage() {
 
   return (
     <div className="min-h-screen bg-black">
+      {/* Video Player — at the top of the page so playback is one click away */}
+      <div id="ayuflix-player" className="w-full px-2 pt-16 sm:px-4 md:px-8 md:pt-20">
+        <VideoPlayer mediaId={movie.id} type="movie" />
+      </div>
+
       {/* Backdrop */}
       <div className="relative h-[60vh] w-full">
         <img
@@ -278,11 +283,6 @@ export default function MovieDetailPage() {
               />
             </div>
           </div>
-        </div>
-
-        {/* Video Player - Always visible */}
-        <div id="ayuflix-player" className="mt-8">
-          <VideoPlayer mediaId={movie.id} type="movie" />
         </div>
 
         {/* Trailer Modal */}

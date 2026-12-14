@@ -34,3 +34,6 @@ next-env.d.ts
 
 # admin config store
 .data/
+/freebuff-sites-build/
+/.open-next/
+/.wrangler/

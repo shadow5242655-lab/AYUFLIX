@@ -32,8 +32,17 @@ function readLastServer() {
   }
 }
 
-export default function VideoPlayer({ mediaId, type = 'movie', season = 1, episode = 1, onNextEpisode, hasNextEpisode }) {
-  const [servers, setServers] = useState(FALLBACK_SERVERS);
+export default function VideoPlayer({
+  mediaId,
+  type = 'movie',
+  season = 1,
+  episode = 1,
+  onNextEpisode,
+  hasNextEpisode,
+  animeMalId = null,
+  subdub = 'sub',
+}) {
+  const [baseServers, setBaseServers] = useState(FALLBACK_SERVERS);
   const [serverIndex, setServerIndex] = useState(0);
   const [videoUrl, setVideoUrl] = useState('');
   const [status, setStatus] = useState('loading'); // 'loading' | 'ready' | 'failed'
@@ -47,6 +56,34 @@ export default function VideoPlayer({ mediaId, type = 'movie', season = 1, episo
   const [adShield, setAdShield] = useState(true);
   const [strictMode, setStrictMode] = useState(true);
   const [settingsReady, setSettingsReady] = useState(false);
+
+  // Anime servers. Nxsha comes first (it plays anime by TMDB id), then
+  // VidLink's anime route, which plays sub/dub by MyAnimeList id. Any extra
+  // admin servers stay at the end.
+  const animeServers = useMemo(() => {
+    if (!animeMalId && !mediaId) return [];
+    const list = [];
+    const nxsha = baseServers.find((s) => s.id === 'nxsha');
+    if (mediaId && nxsha) list.push(nxsha);
+    if (animeMalId) {
+      list.push({
+        id: 'vidlink-anime',
+        name: 'VidLink Anime',
+        anime: true,
+        getUrl: () =>
+          `https://vidlink.pro/anime/${animeMalId}/${episode}/${subdub}?fallback=true`,
+      });
+    }
+    const extra = baseServers.filter(
+      (s) => s.id !== 'nxsha' && s.id !== 'vidlink' && s.id !== 'vidlink-anime'
+    );
+    return [...list, ...extra];
+  }, [animeMalId, mediaId, baseServers, episode, subdub]);
+
+  const servers = useMemo(() => {
+    if (!mediaId && !animeMalId) return baseServers;
+    return animeServers.length > 0 ? animeServers : baseServers;
+  }, [animeServers, baseServers, mediaId, animeMalId]);
 
   const serversRef = useRef(servers);
   serversRef.current = servers;
@@ -105,7 +142,7 @@ export default function VideoPlayer({ mediaId, type = 'movie', season = 1, episo
       loadPlayerServers()
         .then((list) => {
           if (cancelled || list.length === 0) return;
-          setServers(list);
+          setBaseServers(list);
         })
         .catch(() => {
           // keep fallback servers

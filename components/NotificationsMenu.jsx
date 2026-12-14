@@ -57,7 +57,7 @@ export default function NotificationsMenu() {
       </button>
 
       {open && (
-        <div className="absolute right-0 top-10 w-80 max-w-[90vw] bg-gray-950 border border-red-600/50 rounded-xl shadow-2xl shadow-red-900/30 overflow-hidden z-50">
+        <div className="fixed right-2 top-16 w-[calc(100vw-1rem)] max-w-sm md:absolute md:right-0 md:top-10 md:w-80 bg-gray-950 border border-red-600/50 rounded-xl shadow-2xl shadow-red-900/30 overflow-hidden z-50">
           <div className="flex items-center justify-between px-4 py-3 border-b border-gray-800">
             <p className="text-white font-bold text-sm">What&apos;s New</p>
             <button onClick={() => setOpen(false)} className="text-gray-500 hover:text-white" aria-label="Close">

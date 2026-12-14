@@ -5,7 +5,7 @@ import { useSearchParams, useRouter } from 'next/navigation';
 import { imageUrl, GENRES } from '@/lib/tmdb';
 import FilterBar from '@/components/FilterBar';
 import Link from 'next/link';
-import { FaArrowLeft, FaTimes } from 'react-icons/fa';
+import { FaArrowLeft, FaSearch, FaTimes } from 'react-icons/fa';
 
 const TMDB_TOKEN =
   'eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiI0N2JlOGMwNTEyZjIzN2MyODI3ZTljZjU0ZDQxYWU5YSIsIm5iZiI6MTc4ODE4OTM5MC4zMTcsInN1YiI6IjZhOTU5YWNlZDUyNTYxZTRkZGZhYzVlMiIsInNjb3BlcyI6WyJhcGlfcmVhZCJdLCJ2ZXJzaW9uIjoxfQ.0UEOr2dEgEaR-aQQlmgjDo3wlooBIoGoxMnNBOqiCUY';
@@ -27,6 +27,7 @@ export default function SearchContent() {
   const yearFilter = searchParams.get('year') || '';
   const ratingFilter = searchParams.get('rating') || '';
 
+  const [term, setTerm] = useState(query);
   const [results, setResults] = useState([]);
   const [loading, setLoading] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -34,6 +35,22 @@ export default function SearchContent() {
   const [totalPages, setTotalPages] = useState(1);
 
   const hasFilters = Boolean(genreFilter || yearFilter || ratingFilter);
+
+  // Keep the text box in sync when the URL changes (e.g. the back button)
+  useEffect(() => {
+    setTerm(query);
+  }, [query]);
+
+  const submitSearch = (e) => {
+    e.preventDefault();
+    const params = new URLSearchParams();
+    const q = term.trim();
+    if (q) params.set('q', q);
+    if (genreFilter) params.set('genre', genreFilter);
+    if (yearFilter) params.set('year', yearFilter);
+    if (ratingFilter) params.set('rating', ratingFilter);
+    router.push(`/search${params.toString() ? `?${params.toString()}` : ''}`);
+  };
 
   // Reset + fetch page 1 whenever query/filters change
   useEffect(() => {
@@ -145,13 +162,34 @@ export default function SearchContent() {
   if (ratingFilter) activeFilters.push({ type: 'rating', label: `${ratingFilter}+` });
 
   return (
-    <div className="min-h-screen bg-ayu-black px-4 md:px-8 pt-8">
+    <div className="min-h-screen bg-ayu-black px-4 md:px-8 pt-24 pb-24">
       <Link href="/" className="inline-flex items-center gap-2 text-white hover:text-red-500 transition-colors mb-6">
         <FaArrowLeft /> Back
       </Link>
 
-      <h1 className="text-3xl font-bold text-white mb-2">
-        {query ? `Search Results for "${query}"` : 'Browse Movies'}
+      <form onSubmit={submitSearch} className="flex items-center gap-2 mb-6">
+        <div className="relative flex-1">
+          <FaSearch size={14} className="absolute left-4 top-1/2 -translate-y-1/2 text-red-500" />
+          <input
+            type="search"
+            value={term}
+            onChange={(e) => setTerm(e.target.value)}
+            placeholder="Search movies and TV shows…"
+            autoComplete="off"
+            className="w-full bg-gray-900 border border-gray-700 focus:border-red-600 text-white placeholder-gray-500 rounded-full pl-10 pr-4 py-3 text-sm outline-none transition-colors"
+            aria-label="Search movies and TV shows"
+          />
+        </div>
+        <button
+          type="submit"
+          className="bg-red-600 hover:bg-red-700 text-white text-sm font-semibold px-5 py-3 rounded-full transition-colors"
+        >
+          Search
+        </button>
+      </form>
+
+      <h1 className="text-2xl md:text-3xl font-bold text-white mb-2">
+        {query ? `Search Results for "${query}"` : hasFilters ? 'Browse' : 'Search'}
       </h1>
       <p className="text-gray-400 mb-6">{results.length} results loaded</p>
 
@@ -195,7 +233,9 @@ export default function SearchContent() {
           {query || activeFilters.length > 0 ? (
             <p className="text-red-400 text-lg">❌ No movies found matching your filters. Try adjusting your criteria.</p>
           ) : (
-            <p className="text-gray-400 text-lg">Search for movies or apply filters to browse.</p>
+            <p className="text-gray-400 text-lg">
+              Type a name in the search box, or apply filters to browse.
+            </p>
           )}
         </div>
       ) : (
